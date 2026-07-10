@@ -44,14 +44,45 @@ export const HistoryPanel = forwardRef(function HistoryPanel(
   }));
 
   useEffect(() => {
-    fetch("/api/history")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.error) throw new Error(data.error);
+    const controller = new AbortController();
+
+    const loadHistory = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const res = await fetch("/api/history", { signal: controller.signal });
+        if (!res.ok) {
+          let message = "Failed to load history.";
+          try {
+            const data = await res.json();
+            message = data?.error || message;
+          } catch {
+            // ignore malformed error body
+          }
+          throw new Error(message);
+        }
+
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected history response.");
+        }
+
         setItems(data);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError(err.message || "Failed to load history.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadHistory();
+
+    return () => controller.abort();
   }, []);
 
   const toggleCollapsed = () => {

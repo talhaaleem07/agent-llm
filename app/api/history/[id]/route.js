@@ -1,5 +1,5 @@
 // app/api/history/[id]/route.js
-//
+
 // GET /api/history/:id
 // Returns one full generation including markdown.
 
@@ -7,6 +7,10 @@ import { getGenerationById, deleteGeneration } from "../../../../backend/db/quer
 
 export async function GET(request, { params }) {
   const { id } = await params;
+
+  if (!id || typeof id !== "string" || !id.trim()) {
+    return Response.json({ error: "Invalid id." }, { status: 400 });
+  }
 
   try {
     const row = await getGenerationById(id);
@@ -27,6 +31,10 @@ export async function GET(request, { params }) {
 
 export async function DELETE(request, { params }) {
   const { id } = await params;
+
+  if (!id || typeof id !== "string" || !id.trim()) {
+    return Response.json({ error: "Invalid id." }, { status: 400 });
+  }
 
   try {
     const deleted = await deleteGeneration(id);

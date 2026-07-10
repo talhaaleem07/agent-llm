@@ -76,50 +76,64 @@ export function useBlogAgent() {
       const decoder = new TextDecoder();
       let buffer = "";
 
+      const parseEventFrame = (raw) => {
+        const lines = raw.split(/\r?\n/);
+        const dataLines = lines
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.replace(/^data:\s?/, "").trim());
+
+        if (dataLines.length === 0) return null;
+
+        const payload = dataLines.join("\n").trim();
+        if (!payload) return null;
+
+        try {
+          return JSON.parse(payload);
+        } catch {
+          return null;
+        }
+      };
+
+      const handleEvent = (event) => {
+        if (!event) return;
+
+        if (event.type === "node") {
+          if (event.status === "start") {
+            setPipeline((prev) => ({ ...prev, [event.node]: "running" }));
+          } else {
+            setPipeline((prev) => ({
+              ...prev,
+              [event.node]: event.status === "error" ? "error" : "done",
+            }));
+          }
+          if (event.status === "error" && event.payload?.message) {
+            setError(event.payload.message);
+          }
+        } else if (event.type === "final") {
+          setResult(event.state);
+          finalResult = { state: event.state, id: event.id ?? null };
+        } else if (event.type === "error") {
+          setError(event.message || "Blog generation failed.");
+        }
+      };
+
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const parts = buffer.split("\n\n");
-        buffer = parts.pop() ?? "";
 
-        for (const part of parts) {
-          const line = part.trim();
-          if (!line.startsWith("data:")) continue;
-
-          const jsonStr = line.slice("data:".length).trim();
-          if (!jsonStr) continue;
-
-          let event;
-          try { event = JSON.parse(jsonStr); } catch { continue; }
-
-          if (event.type === "node") {
-            if (event.status === "start") {
-              setPipeline((prev) => ({ ...prev, [event.node]: "running" }));
-            } else {
-              setPipeline((prev) => ({
-                ...prev,
-                [event.node]: event.status === "error" ? "error" : "done",
-              }));
-            }
-            if (event.status === "error" && event.payload?.message) {
-              setError(event.payload.message);
-            }
-            // } else if (event.type === "final") {
-            //   setResult(event.state);
-            //   if (event.id) {
-            //     setActiveId(event.id);
-            //   }
-            //   finalResult = { state: event.state, id: event.id ?? null };
-            // } else if (event.type === "error") {
-          } else if (event.type === "final") {
-            setResult(event.state);
-            finalResult = { state: event.state, id: event.id ?? null };
-          } else if (event.type === "error") {
-            setError(event.message || "Blog generation failed.");
-          }
+        let boundary = buffer.indexOf("\n\n");
+        while (boundary >= 0) {
+          const frame = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+          handleEvent(parseEventFrame(frame));
+          boundary = buffer.indexOf("\n\n");
         }
+      }
+
+      if (buffer.trim()) {
+        handleEvent(parseEventFrame(buffer));
       }
     } catch (err) {
       if (err.name !== "AbortError") {

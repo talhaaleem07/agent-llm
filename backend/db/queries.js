@@ -3,7 +3,7 @@
 // All DB operations in one place.
 // Components and API routes never import drizzle directly.
 
-import { db } from "./client.js";
+import { getDb } from "./client.js";
 import { generations } from "./schema.js";
 import { desc, eq } from "drizzle-orm";
 
@@ -15,6 +15,7 @@ import { desc, eq } from "drizzle-orm";
  * @returns {Promise<{ id: string }>}
  */
 export async function saveGeneration(state) {
+  const db = getDb();
   const [row] = await db
     .insert(generations)
     .values({
@@ -42,6 +43,7 @@ export async function saveGeneration(state) {
  * @returns {Promise<Array>}
  */
 export async function getAllGenerations() {
+  const db = getDb();
   return db
     .select({
       id: generations.id,
@@ -66,6 +68,7 @@ export async function getAllGenerations() {
  * @returns {Promise<object|null>}
  */
 export async function getGenerationById(id) {
+  const db = getDb();
   const [row] = await db
     .select()
     .from(generations)
@@ -82,6 +85,7 @@ export async function getGenerationById(id) {
  * @returns {Promise<{ id: string } | null>} the deleted row's id, or null if it didn't exist
  */
 export async function deleteGeneration(id) {
+  const db = getDb();
   const [row] = await db
     .delete(generations)
     .where(eq(generations.id, id))

@@ -13,17 +13,38 @@ import { ExportActions } from "../../../components/output/ExportActions";
 
 export async function generateMetadata({ params }) {
     const { id } = await params;
-    const row = await getGenerationById(id);
-    if (!row) return { title: "Not found — Blog Agent" };
-    return {
-        title: `${row.title} — Blog Agent`,
-        description: row.subtitle ?? undefined,
-    };
+
+    try {
+        const row = await getGenerationById(id);
+        if (!row) return { title: "Not found — Blog Agent" };
+        return {
+            title: `${row.title} — Blog Agent`,
+            description: row.subtitle ?? undefined,
+        };
+    } catch (err) {
+        console.error("[history page metadata]", err.message);
+        return { title: "Not found — Blog Agent" };
+    }
 }
 
 export default async function HistoryEntryPage({ params }) {
     const { id } = await params;
-    const row = await getGenerationById(id);
+
+    let row = null;
+    try {
+        row = await getGenerationById(id);
+    } catch (err) {
+        console.error("[history page]", err.message);
+        return (
+            <main className="h-full overflow-y-auto px-4 py-10 md:py-16">
+                <div className="max-w-2xl mx-auto">
+                    <p className="text-sm" style={{ color: "var(--error)" }}>
+                        We could not load this saved blog right now.
+                    </p>
+                </div>
+            </main>
+        );
+    }
 
     if (!row) {
         notFound();
