@@ -64,30 +64,28 @@ export function ShellClient({ children }) {
     return (
         <AgentContext.Provider value={{ ...agent, generate, toggleHistory: () => setShowHistory((prev) => !prev), isHistoryOpen: showHistory, isMobile }}>
             <div className="flex h-screen overflow-hidden">
-                <div className="hidden md:block">
+                {!isMobile && (
                     <HistoryPanel
                         ref={panelRef}
                         isRunning={agent.isRunning}
                     />
-                </div>
-
-                {isMobile && showHistory && (
-                    <div
-                        className="fixed inset-0 z-40 bg-black/20 md:hidden"
-                        onClick={() => setShowHistory(false)}
-                    />
                 )}
 
-                {(isMobile ? showHistory : true) && (
-                    <div className={isMobile ? "fixed inset-y-0 left-0 z-50 w-full max-w-[320px]" : "hidden md:block"}>
-                        <HistoryPanel
-                            ref={panelRef}
-                            isRunning={agent.isRunning}
-                            isMobile={isMobile}
-                            isOpen={showHistory}
-                            onClose={() => setShowHistory(false)}
+                {isMobile && showHistory && (
+                    <>
+                        <div
+                            className="fixed inset-0 z-40 bg-black/20 md:hidden"
+                            onClick={() => setShowHistory(false)}
                         />
-                    </div>
+                        <div className="fixed inset-y-0 left-0 z-50 w-full max-w-[320px]">
+                            <HistoryPanel
+                                ref={panelRef}
+                                isRunning={agent.isRunning}
+                                isMobile={true}
+                                onClose={() => setShowHistory(false)}
+                            />
+                        </div>
+                    </>
                 )}
 
                 <div className="flex-1 min-w-0 h-screen overflow-hidden">
