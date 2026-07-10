@@ -93,6 +93,28 @@ export const HistoryPanel = forwardRef(function HistoryPanel(
     });
   };
 
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/history/${id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete.");
+      }
+
+      setItems((prev) => prev.filter((item) => item.id !== id));
+
+      if (activeId === id) {
+        router.push("/");
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   if (isMobile) {
     return (
       <aside
@@ -218,28 +240,6 @@ export const HistoryPanel = forwardRef(function HistoryPanel(
       </aside>
     );
   }
-
-  const handleDelete = async (id) => {
-    setDeletingId(id);
-    try {
-      const res = await fetch(`/api/history/${id}`, { method: "DELETE" });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to delete.");
-      }
-
-      setItems((prev) => prev.filter((item) => item.id !== id));
-
-      if (activeId === id) {
-        router.push("/");
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setDeletingId(null);
-    }
-  };
 
   // ── Expanded panel ──────────────────────────────────────────────────────
   return (

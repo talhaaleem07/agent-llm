@@ -61,8 +61,16 @@ export function ShellClient({ children }) {
         }
     };
 
+    const handleToggleHistory = () => {
+        try {
+            setShowHistory((prev) => !prev);
+        } catch (err) {
+            console.error("[shellClient] toggleHistory failed", err);
+        }
+    };
+
     return (
-        <AgentContext.Provider value={{ ...agent, generate, toggleHistory: () => setShowHistory((prev) => !prev), isHistoryOpen: showHistory, isMobile }}>
+        <AgentContext.Provider value={{ ...agent, generate, toggleHistory: handleToggleHistory, isHistoryOpen: showHistory, isMobile }}>
             <div className="flex h-screen overflow-hidden">
                 {!isMobile && (
                     <HistoryPanel

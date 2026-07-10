@@ -34,7 +34,7 @@ export default async function HistoryEntryPage({ params }) {
     try {
         row = await getGenerationById(id);
     } catch (err) {
-        console.error("[history page]", err.message);
+        console.error("[history page]", err?.message || err);
         return (
             <main className="h-full overflow-y-auto px-4 py-10 md:py-16">
                 <div className="max-w-2xl mx-auto">
@@ -50,30 +50,42 @@ export default async function HistoryEntryPage({ params }) {
         notFound();
     }
 
+    const safeRow = {
+        title: row?.title ?? "Untitled blog",
+        subtitle: row?.subtitle ?? null,
+        palette: Array.isArray(row?.palette) ? row.palette : [],
+        eyebrow: row?.eyebrow ?? null,
+        imageUrl: row?.imageUrl ?? null,
+        tags: Array.isArray(row?.tags) ? row.tags : [],
+        markdown: row?.markdown ?? "",
+        wordCount: row?.wordCount ?? null,
+        readingTime: row?.readingTime ?? null,
+    };
+
     return (
         <main className="h-full overflow-y-auto px-4 py-10 md:py-16">
             <div className="max-w-2xl mx-auto">
                 <section>
                     <HeroImage
-                        palette={row.palette}
-                        eyebrow={row.eyebrow}
-                        title={row.title}
-                        imageUrl={row.imageUrl}
+                        palette={safeRow.palette}
+                        eyebrow={safeRow.eyebrow}
+                        title={safeRow.title}
+                        imageUrl={safeRow.imageUrl}
                     />
-                    <TagList tags={row.tags} />
+                    <TagList tags={safeRow.tags} />
                     <BlogContent
-                        subtitle={row.subtitle}
-                        markdown={row.markdown}
-                        wordCount={row.wordCount}
-                        readingTime={row.readingTime}
+                        subtitle={safeRow.subtitle}
+                        markdown={safeRow.markdown}
+                        wordCount={safeRow.wordCount}
+                        readingTime={safeRow.readingTime}
                     />
                     <ExportActions
-                        title={row.title}
-                        subtitle={row.subtitle}
-                        eyebrow={row.eyebrow}
-                        markdown={row.markdown}
-                        palette={row.palette}
-                        imageUrl={row.imageUrl}
+                        title={safeRow.title}
+                        subtitle={safeRow.subtitle}
+                        eyebrow={safeRow.eyebrow}
+                        markdown={safeRow.markdown}
+                        palette={safeRow.palette}
+                        imageUrl={safeRow.imageUrl}
                     />
                 </section>
             </div>
