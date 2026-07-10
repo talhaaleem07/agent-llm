@@ -2,7 +2,7 @@
 
 "use client";
 
-import { createContext, useContext, useRef } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useBlogAgent } from "../hooks/useBlogAgent";
 import { HistoryPanel } from "./history/HistoryPanel";
 
@@ -18,6 +18,28 @@ export function useAgent() {
 export function ShellClient({ children }) {
     const agent = useBlogAgent();
     const panelRef = useRef(null);
+    const [showHistory, setShowHistory] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+
+        const mq = window.matchMedia("(max-width: 767px)");
+        const update = () => {
+            setIsMobile(mq.matches);
+            if (!mq.matches) setShowHistory(false);
+        };
+
+        update();
+
+        if (typeof mq.addEventListener === "function") {
+            mq.addEventListener("change", update);
+            return () => mq.removeEventListener("change", update);
+        }
+
+        mq.addListener(update);
+        return () => mq.removeListener(update);
+    }, []);
 
     // When a generation finishes, prepend the new item into the sidebar list
     // immediately without waiting for a /api/history refetch.
@@ -40,12 +62,34 @@ export function ShellClient({ children }) {
     };
 
     return (
-        <AgentContext.Provider value={{ ...agent, generate }}>
+        <AgentContext.Provider value={{ ...agent, generate, toggleHistory: () => setShowHistory((prev) => !prev), isHistoryOpen: showHistory, isMobile }}>
             <div className="flex h-screen overflow-hidden">
-                <HistoryPanel
-                    ref={panelRef}
-                    isRunning={agent.isRunning}
-                />
+                <div className="hidden md:block">
+                    <HistoryPanel
+                        ref={panelRef}
+                        isRunning={agent.isRunning}
+                    />
+                </div>
+
+                {isMobile && showHistory && (
+                    <div
+                        className="fixed inset-0 z-40 bg-black/20 md:hidden"
+                        onClick={() => setShowHistory(false)}
+                    />
+                )}
+
+                {(isMobile ? showHistory : true) && (
+                    <div className={isMobile ? "fixed inset-y-0 left-0 z-50 w-full max-w-[320px]" : "hidden md:block"}>
+                        <HistoryPanel
+                            ref={panelRef}
+                            isRunning={agent.isRunning}
+                            isMobile={isMobile}
+                            isOpen={showHistory}
+                            onClose={() => setShowHistory(false)}
+                        />
+                    </div>
+                )}
+
                 <div className="flex-1 min-w-0 h-screen overflow-hidden">
                     {children}
                 </div>

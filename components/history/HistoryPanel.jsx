@@ -11,7 +11,7 @@ import { PanelLeftClose, PanelLeftOpen, Clock } from "lucide-react";
 const STORAGE_KEY = "blog-agent-sidebar-collapsed";
 
 export const HistoryPanel = forwardRef(function HistoryPanel(
-  { isRunning = false },
+  { isRunning = false, isMobile = false, isOpen = true, onClose = () => {} },
   ref
 ) {
   const [items, setItems] = useState([]);
@@ -92,6 +92,67 @@ export const HistoryPanel = forwardRef(function HistoryPanel(
       return next;
     });
   };
+
+  if (isMobile) {
+    return (
+      <aside
+        className="flex h-screen w-full max-w-[320px] flex-col border-r overflow-x-hidden"
+        style={{
+          borderColor: "var(--rule)",
+          background: "var(--paper)",
+        }}
+      >
+        <div className="px-3 py-3 border-b flex items-center justify-between shrink-0" style={{ borderColor: "var(--rule)" }}>
+          <div className="text-xs uppercase tracking-widest" style={{ color: "var(--accent)" }}>
+            history
+          </div>
+          <button type="button" onClick={onClose} title="Close history" className="p-1 text-sm" style={{ color: "var(--ink-soft)" }}>
+            ×
+          </button>
+        </div>
+
+        {isRunning && (
+          <div className="px-3 py-2 text-xs border-b shrink-0" style={{ borderColor: "var(--rule)", color: "var(--accent-bright)" }}>
+            Agent is running — history is locked until it finishes.
+          </div>
+        )}
+
+        <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ opacity: isRunning ? 0.5 : 1 }}>
+          {loading && (
+            <p className="text-xs px-3 py-4" style={{ color: "var(--ink-soft)" }}>
+              loading…
+            </p>
+          )}
+          {error && (
+            <p className="text-xs px-3 py-4" style={{ color: "var(--error)" }}>
+              {error}
+            </p>
+          )}
+          {!loading && !error && items.length === 0 && (
+            <p className="text-xs px-3 py-4" style={{ color: "var(--ink-soft)" }}>
+              No generations yet.
+            </p>
+          )}
+          {items.map((item) => (
+            <HistoryItem
+              key={item.id}
+              item={item}
+              isActive={item.id === activeId}
+              isLocked={isRunning}
+              onDelete={handleDelete}
+              isDeleting={deletingId === item.id}
+            />
+          ))}
+        </div>
+
+        {!loading && items.length > 0 && (
+          <div className="px-3 py-2 border-t text-xs shrink-0" style={{ borderColor: "var(--rule)", color: "var(--ink-soft)" }}>
+            {items.length} blog{items.length !== 1 ? "s" : ""} saved
+          </div>
+        )}
+      </aside>
+    );
+  }
 
   // ── Collapsed rail ──────────────────────────────────────────────────────
   if (collapsed) {

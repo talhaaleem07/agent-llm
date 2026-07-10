@@ -29,13 +29,13 @@ export function HistoryItem({ item, isActive, isLocked, onDelete, isDeleting }) 
                 </div>
             )}
             <div
-                className="text-sm font-medium leading-snug pr-6"
+                className="text-sm font-medium leading-snug pr-8 sm:pr-6"
                 style={{ color: "var(--ink)", fontFamily: "var(--font-serif)" }}
             >
                 {item.title}
             </div>
             <div
-                className="text-xs mt-1 flex gap-3"
+                className="text-xs mt-1 flex flex-wrap gap-2 sm:gap-3"
                 style={{ color: "var(--ink-soft)" }}
             >
                 <span>{date}</span>
@@ -75,7 +75,7 @@ export function HistoryItem({ item, isActive, isLocked, onDelete, isDeleting }) 
         <div className="relative group border-b" style={sharedStyle}>
             <Link
                 href={`/history/${item.id}`}
-                className="block w-full text-left px-3 py-3 transition-opacity hover:opacity-80"
+                className="block w-full text-left px-3 py-3 pr-10 sm:pr-8 transition-opacity hover:opacity-80"
                 style={{
                     opacity: isDeleting ? 0.4 : 1,
                     pointerEvents: isDeleting ? "none" : "auto",
@@ -88,7 +88,7 @@ export function HistoryItem({ item, isActive, isLocked, onDelete, isDeleting }) 
                 onClick={handleDeleteClick}
                 disabled={isDeleting}
                 title="Delete this blog"
-                className="absolute top-3 right-2 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-3 right-2 p-1.5 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                 style={{
                     color: "var(--error)",
                     cursor: isDeleting ? "default" : "pointer",

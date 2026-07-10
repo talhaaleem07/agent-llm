@@ -24,7 +24,7 @@ export function BlogContent({ subtitle, markdown, wordCount, readingTime }) {
         {typeof readingTime === "number" && <span>{readingTime} min read</span>}
       </div>
 
-      <div className="blog-prose">
+      <div className="blog-prose max-w-full overflow-x-hidden">
         <ReactMarkdown>{markdown}</ReactMarkdown>
       </div>
     </div>

@@ -112,11 +112,11 @@ export function ExportActions({ title, subtitle, eyebrow, markdown, palette, ima
   };
 
   return (
-    <div className="flex gap-3 mt-8 pt-4 border-t" style={{ borderColor: "var(--rule)" }}>
+    <div className="flex flex-col gap-2 sm:flex-row sm:gap-3 mt-8 pt-4 border-t" style={{ borderColor: "var(--rule)" }}>
       <button
         type="button"
         onClick={handleCopy}
-        className="px-4 py-2 text-xs uppercase tracking-widest border"
+        className="w-full sm:w-auto px-4 py-2 text-xs uppercase tracking-widest border"
         style={{ borderColor: "var(--ink)", color: "var(--ink)" }}
       >
         {copied ? "copied ✓" : "copy markdown"}
@@ -124,7 +124,7 @@ export function ExportActions({ title, subtitle, eyebrow, markdown, palette, ima
       <button
         type="button"
         onClick={handleDownload}
-        className="px-4 py-2 text-xs uppercase tracking-widest border"
+        className="w-full sm:w-auto px-4 py-2 text-xs uppercase tracking-widest border"
         style={{ borderColor: "var(--ink)", background: "var(--ink)", color: "var(--paper)" }}
       >
         download html

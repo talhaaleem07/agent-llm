@@ -2,6 +2,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useAgent } from "../components/shellClient";
 import { PromptBar } from "../components/runtime/PromptBar";
@@ -20,6 +21,8 @@ export default function Page() {
     isRunning,
     generate,
     cancel,
+    toggleHistory,
+    isMobile,
   } = useAgent();
 
   const handleSubmit = () => {
@@ -42,24 +45,36 @@ export default function Page() {
   );
 
   return (
-    <div className="h-full flex flex-col">
-
-      {/* Top bar — brand only, top left */}
-      <div className="shrink-0 h-16 flex items-center justify-start px-6">
-        <span
-          className="text-2xl font-bold tracking-wide"
+    <div className="h-full flex flex-col overflow-x-hidden">
+      <div className="shrink-0 flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
+        <Link
+          href="/"
+          className="flex items-center rounded-md px-1 py-1 -ml-1 transition-opacity hover:opacity-80"
           style={{ fontFamily: "var(--font-serif)", color: "var(--ink)" }}
         >
-          Blog Agent
-        </span>
+          <span className="text-xl sm:text-2xl font-bold tracking-wide">
+            Blog Agent
+          </span>
+        </Link>
+
+        {isMobile && (
+          <button
+            type="button"
+            onClick={toggleHistory}
+            className="rounded-full border px-3 py-1.5 text-xs uppercase tracking-widest"
+            style={{ borderColor: "var(--rule)", color: "var(--accent)" }}
+          >
+            history
+          </button>
+        )}
       </div>
 
       {!hasStarted ? (
         /* Idle state — centered, ChatGPT-style */
-        <div className="flex-1 min-h-0 flex items-center justify-center px-4">
+        <div className="flex-1 min-h-0 flex items-center justify-center px-3 sm:px-4">
           <div className="w-full max-w-2xl">
             <p
-              className="text-lg font-bold text-center mb-4"
+              className="text-base sm:text-lg font-bold text-center mb-4 px-2"
               style={{ color: "var(--ink-soft)" }}
             >
               One title in. A four-node agent plans, writes, illustrates, and composes the post.
@@ -73,7 +88,7 @@ export default function Page() {
            overlay), so the native scrollbar — which always renders on top
            of everything inside its own scroll box — is never covered, and
            still runs the full height of the pane. */
-        <main className="flex-1 min-h-0 overflow-y-auto px-4">
+        <main className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-4">
           <div className="max-w-2xl mx-auto min-h-full flex flex-col">
 
             <div className="flex-1 pt-2">

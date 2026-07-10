@@ -11,6 +11,7 @@ export function HeroImage({ palette, eyebrow, title, imageUrl }) {
     <div
       className="relative w-full overflow-hidden border"
       style={{
+        minHeight: "220px",
         height: "260px",
         borderColor: "var(--ink)",
         background: dark,
@@ -67,7 +68,7 @@ export function HeroImage({ palette, eyebrow, title, imageUrl }) {
         style={{ inset: 0, padding: "1.5rem" }}
       >
         <h1
-          className="text-2xl md:text-3xl font-bold leading-tight"
+          className="text-xl sm:text-2xl md:text-3xl font-bold leading-tight"
           style={{
             color: light,
             fontFamily: "var(--font-serif)",

@@ -30,6 +30,12 @@ body {
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 ::selection {
@@ -82,6 +88,12 @@ a:hover {
 .blog-prose p {
   margin: 0 0 1.1rem 0;
   font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.blog-prose pre,
+.blog-prose code {
+  overflow-x: auto;
 }
 
 .blog-prose strong {

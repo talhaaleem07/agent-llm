@@ -57,14 +57,14 @@ export function PromptBar({
       >
         {/* Inner Input Capsule - FIXED: Replaced items-end with items-center for correct cross-axis baseline matching */}
         <div
-          className="flex items-center justify-between px-5 py-3 transition-colors duration-300 min-h-14"
+          className="flex flex-col gap-3 px-3 py-3 transition-colors duration-300 min-h-14 sm:flex-row sm:items-center sm:justify-between sm:px-5"
           style={{
             background: "var(--paper)",
             borderRadius: "22.5px", 
           }}
         >
           {/* Expanding Multiline Textarea Input */}
-          <div className="flex-1 mr-4 flex items-center">
+          <div className="flex-1 w-full sm:mr-4 flex items-center">
             <textarea
               id="blog-title"
               ref={textareaRef}
@@ -89,7 +89,7 @@ export function PromptBar({
           </div>
 
           {/* Right Action Area - FIXED: Centered tracking cluster positioning */}
-          <div className="flex items-center space-x-3 shrink-0">
+          <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 self-end sm:self-auto">
             {showCounter && (
               <span
                 className="text-xs shrink-0 tabular-nums px-2 py-0.5 rounded-full font-mono text-[11px]"
@@ -109,8 +109,8 @@ export function PromptBar({
                 title="Stop generation"
                 className="shrink-0 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
                 style={{
-                  width: "32px",
-                  height: "32px",
+                  width: "36px",
+                  height: "36px",
                   borderRadius: "50%",
                   background: "var(--error)",
                   color: "var(--paper)",
@@ -128,8 +128,8 @@ export function PromptBar({
                 title="Run agent"
                 className="shrink-0 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 disabled:scale-100 disabled:cursor-not-allowed"
                 style={{
-                  width: "32px",
-                  height: "32px",
+                  width: "36px",
+                  height: "36px",
                   borderRadius: "50%",
                   background: canSubmit ? "var(--ink)" : "var(--rule)",
                   color: "var(--paper)",
