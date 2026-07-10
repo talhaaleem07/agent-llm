@@ -46,7 +46,7 @@ export function ShellClient({ children }) {
                     ref={panelRef}
                     isRunning={agent.isRunning}
                 />
-                <div className="flex-1 min-w-0 h-screen overflow-y-auto">
+                <div className="flex-1 min-w-0 h-screen overflow-hidden">
                     {children}
                 </div>
             </div>

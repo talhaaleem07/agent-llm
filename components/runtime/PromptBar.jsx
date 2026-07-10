@@ -1,23 +1,11 @@
-// components/runtime/PromptBar.jsx
-
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { ArrowUp, Square } from "lucide-react";
 
-// Keep in sync with MAX_TITLE_LENGTH in app/api/blog/generate/route.js
 const MAX_TITLE_LENGTH = 200;
-const WARN_THRESHOLD = MAX_TITLE_LENGTH - 40; // start showing the counter near the limit
+const WARN_THRESHOLD = MAX_TITLE_LENGTH - 40;
 
-/**
- * Unified composer bar — replaces TitleInput + RunButton.
- *
- * @param {string}   value
- * @param {function} onChange
- * @param {boolean}  isRunning  — true while SSE stream is in flight; drives all disabled/icon-swap states
- * @param {function} onSubmit   — start generation
- * @param {function} onCancel   — stop/abort generation
- */
 export function PromptBar({
   value,
   onChange,
@@ -26,153 +14,145 @@ export function PromptBar({
   onCancel,
 }) {
   const [focused, setFocused] = useState(false);
+  const textareaRef = useRef(null);
 
   const trimmedLength = value.trim().length;
   const tooLong = trimmedLength > MAX_TITLE_LENGTH;
   const canSubmit = !isRunning && trimmedLength > 0 && !tooLong;
   const showCounter = value.length > WARN_THRESHOLD;
 
-  const active = isRunning || focused;
+  // Auto-resize textarea height as content breaks to multiple lines
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  }, [value]);
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (canSubmit) {
+        onSubmit();
+      }
+    }
+  };
 
   return (
-    <div className="w-full">
-      <label
-        htmlFor="blog-title"
-        className="block text-xs uppercase tracking-widest mb-2"
-        style={{ color: "var(--accent)" }}
-      >
-        blog_title
-      </label>
-
-      {/* Pill container */}
+    <div className="w-full font-sans">
+      {/* Gemini Gradient Outer Container */}
       <div
-        className="flex items-center gap-3 px-4 py-3 transition-all duration-200"
+        className="relative p-[1.5px] transition-all duration-500 shadow-xl shadow-black/10 group"
         style={{
-          border: "1.5px solid",
-          borderColor: isRunning
-            ? "var(--accent-bright)"
+          borderRadius: "24px",
+          background: isRunning
+            ? "linear-gradient(to right, #4285F4, #9b72cb, #d96570)"
             : focused
-              ? "var(--ink)"
+              ? "linear-gradient(to right, #4285F4, #9b72cb, #d96570)"
               : "var(--rule)",
-          borderRadius: "9999px",
-          background: "var(--paper)",
-          boxShadow: isRunning
-            ? "0 0 0 4px color-mix(in srgb, var(--accent-bright) 18%, transparent), 0 4px 16px -4px color-mix(in srgb, var(--accent-bright) 35%, transparent)"
-            : focused
-              ? "0 0 0 4px color-mix(in srgb, var(--ink) 8%, transparent), 0 4px 14px -6px color-mix(in srgb, var(--ink) 35%, transparent)"
-              : "0 1px 0 0 var(--rule)",
-          transform: active ? "translateY(-1px)" : "translateY(0)",
+          boxShadow: isRunning || focused
+            ? "0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 0 15px 1px color-mix(in srgb, #9b72cb 15%, transparent)"
+            : "none",
         }}
       >
-        {/* Prompt glyph — blinking cursor only while idle & empty, like a real terminal prompt */}
-        <span
-          className={!isRunning && !value ? "blink-cursor" : ""}
+        {/* Inner Input Capsule - FIXED: Replaced items-end with items-center for correct cross-axis baseline matching */}
+        <div
+          className="flex items-center justify-between px-5 py-3 transition-colors duration-300 min-h-14"
           style={{
-            fontSize: "0.95rem",
-            lineHeight: 1,
-            color: isRunning ? "var(--accent-bright)" : focused ? "var(--accent)" : "var(--ink-soft)",
-            fontFamily: "var(--font-mono)",
-            fontWeight: 600,
-            userSelect: "none",
-            flexShrink: 0,
+            background: "var(--paper)",
+            borderRadius: "22.5px", 
           }}
         >
-          {">"}
-        </span>
+          {/* Expanding Multiline Textarea Input */}
+          <div className="flex-1 mr-4 flex items-center">
+            <textarea
+              id="blog-title"
+              ref={textareaRef}
+              rows={1}
+              value={value}
+              disabled={isRunning}
+              placeholder="e.g. The Future of AI Agents in 2025"
+              onChange={(e) => onChange(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onKeyDown={handleKeyDown}
+              className="w-full bg-transparent border-0 outline-0 text-base tracking-wide resize-none max-h-50 overflow-y-auto block p-0 focus:ring-0 focus:outline-none"
+              style={{
+                color: "var(--ink)",
+                fontFamily: "var(--font-sans)",
+                boxShadow: "none",
+                outline: "none",
+                border: "none",
+                lineHeight: "24px", /* Clean height line tracking matching */
+              }}
+            />
+          </div>
 
-        {/* Input */}
-        <input
-          id="blog-title"
-          type="text"
-          value={value}
-          disabled={isRunning}
-          placeholder="e.g. The Future of AI Agents in 2025"
-          onChange={(e) => onChange(e.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && canSubmit) onSubmit();
-          }}
-          className="flex-1 bg-transparent outline-none placeholder:opacity-35"
-          style={{
-            color: "var(--ink)",
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.95rem",
-            minWidth: 0,
-          }}
-        />
+          {/* Right Action Area - FIXED: Centered tracking cluster positioning */}
+          <div className="flex items-center space-x-3 shrink-0">
+            {showCounter && (
+              <span
+                className="text-xs shrink-0 tabular-nums px-2 py-0.5 rounded-full font-mono text-[11px]"
+                style={{
+                  color: tooLong ? "var(--paper)" : "var(--ink-soft)",
+                  background: tooLong ? "var(--error)" : "var(--paper-dim)",
+                }}
+              >
+                {value.length}/{MAX_TITLE_LENGTH}
+              </span>
+            )}
 
-        {/* Character counter — only appears as you approach the limit */}
-        {showCounter && (
-          <span
-            className="text-xs shrink-0 tabular-nums px-1.5 py-0.5 rounded-full"
-            style={{
-              color: tooLong ? "var(--paper)" : "var(--ink-soft)",
-              background: tooLong ? "var(--error)" : "var(--paper-dim)",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.7rem",
-            }}
-          >
-            {value.length}/{MAX_TITLE_LENGTH}
-          </span>
-        )}
-
-        {/* Send / Stop button inside the pill */}
-        {isRunning ? (
-          <button
-            type="button"
-            onClick={onCancel}
-            title="Stop generation"
-            className="shrink-0 flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
-            style={{
-              width: "30px",
-              height: "30px",
-              borderRadius: "50%",
-              background: "var(--error)",
-              color: "var(--paper)",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            <Square size={11} fill="currentColor" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={!canSubmit}
-            title="Run agent"
-            className="shrink-0 flex items-center justify-center transition-all duration-150 hover:scale-105 active:scale-95 disabled:scale-100 disabled:cursor-not-allowed"
-            style={{
-              width: "30px",
-              height: "30px",
-              borderRadius: "50%",
-              background: canSubmit ? "var(--ink)" : "var(--rule)",
-              color: "var(--paper)",
-              border: "none",
-              cursor: canSubmit ? "pointer" : "default",
-              boxShadow: canSubmit ? "0 2px 6px -1px color-mix(in srgb, var(--ink) 50%, transparent)" : "none",
-            }}
-          >
-            <ArrowUp size={15} strokeWidth={2.5} />
-          </button>
-        )}
+            {isRunning ? (
+              <button
+                type="button"
+                onClick={onCancel}
+                title="Stop generation"
+                className="shrink-0 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  background: "var(--error)",
+                  color: "var(--paper)",
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              >
+                <Square size={11} fill="currentColor" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onSubmit}
+                disabled={!canSubmit}
+                title="Run agent"
+                className="shrink-0 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 disabled:scale-100 disabled:cursor-not-allowed"
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  background: canSubmit ? "var(--ink)" : "var(--rule)",
+                  color: "var(--paper)",
+                  border: "none",
+                  cursor: canSubmit ? "pointer" : "default",
+                  opacity: canSubmit ? 1 : 0.4,
+                }}
+              >
+                <ArrowUp size={16} strokeWidth={2.5} />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Hint text */}
-      <p
-        className="text-xs mt-2 px-1 transition-colors duration-150"
-        style={{
-          color: tooLong ? "var(--error)" : "var(--ink-soft)",
-          fontFamily: "var(--font-mono)",
-        }}
-      >
-        {isRunning
-          ? "Agent is running… click ■ to stop."
-          : tooLong
-            ? `Title is too long — keep it under ${MAX_TITLE_LENGTH} characters.`
-            : "Press Enter or ↑ to start generation."}
-      </p>
+      {tooLong && (
+        <p
+          className="text-xs mt-2 px-3 transition-colors duration-150 animate-fade-in font-sans"
+          style={{ color: "var(--error)" }}
+        >
+          Title is too long — keep it under {MAX_TITLE_LENGTH} characters.
+        </p>
+      )}
     </div>
   );
 }

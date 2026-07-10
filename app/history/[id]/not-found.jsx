@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function NotFound() {
     return (
-        <main className="px-4 py-10 md:py-16">
+        <main className="h-full overflow-y-auto px-4 py-10 md:py-16">
             <div className="max-w-2xl mx-auto">
                 <div
                     className="text-xs uppercase tracking-widest mb-1"
