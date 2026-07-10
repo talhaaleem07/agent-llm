@@ -74,3 +74,18 @@ export async function getGenerationById(id) {
 
   return row ?? null;
 }
+
+/**
+ * Delete one generation by ID.
+ *
+ * @param {string} id
+ * @returns {Promise<{ id: string } | null>} the deleted row's id, or null if it didn't exist
+ */
+export async function deleteGeneration(id) {
+  const [row] = await db
+    .delete(generations)
+    .where(eq(generations.id, id))
+    .returning({ id: generations.id });
+
+  return row ?? null;
+}

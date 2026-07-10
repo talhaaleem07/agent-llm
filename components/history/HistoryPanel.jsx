@@ -4,7 +4,7 @@
 
 import { useEffect, useState, useImperativeHandle, forwardRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { HistoryItem } from "./HistoryItem";
 import { PanelLeftClose, PanelLeftOpen, Clock } from "lucide-react";
 
@@ -17,6 +17,8 @@ export const HistoryPanel = forwardRef(function HistoryPanel(
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const router = useRouter();
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === "undefined") return false;
     return localStorage.getItem(STORAGE_KEY) === "true";
@@ -125,6 +127,28 @@ export const HistoryPanel = forwardRef(function HistoryPanel(
     );
   }
 
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/history/${id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete.");
+      }
+
+      setItems((prev) => prev.filter((item) => item.id !== id));
+
+      if (activeId === id) {
+        router.push("/");
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   // ── Expanded panel ──────────────────────────────────────────────────────
   return (
     <aside
@@ -190,6 +214,8 @@ export const HistoryPanel = forwardRef(function HistoryPanel(
             item={item}
             isActive={item.id === activeId}
             isLocked={isRunning}
+            onDelete={handleDelete}
+            isDeleting={deletingId === item.id}
           />
         ))}
       </div>

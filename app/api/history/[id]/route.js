@@ -3,7 +3,7 @@
 // GET /api/history/:id
 // Returns one full generation including markdown.
 
-import { getGenerationById } from "../../../../backend/db/queries.js";
+import { getGenerationById, deleteGeneration } from "../../../../backend/db/queries.js";
 
 export async function GET(request, { params }) {
   const { id } = await params;
@@ -20,6 +20,26 @@ export async function GET(request, { params }) {
     console.error("[GET /api/history/:id]", err.message);
     return Response.json(
       { error: "Failed to fetch generation." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request, { params }) {
+  const { id } = await params;
+
+  try {
+    const deleted = await deleteGeneration(id);
+
+    if (!deleted) {
+      return Response.json({ error: "Not found." }, { status: 404 });
+    }
+
+    return Response.json({ ok: true, id: deleted.id });
+  } catch (err) {
+    console.error("[DELETE /api/history/:id]", err.message);
+    return Response.json(
+      { error: "Failed to delete generation." },
       { status: 500 }
     );
   }
